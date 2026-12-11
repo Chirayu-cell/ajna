@@ -1,0 +1,103 @@
+{
+  "total_lines": 32000,
+  "total_lines_flagged": 740,
+  "overall_fp_rate": 0.02312,
+  "per_system": {
+    "Android": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "Apache": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "BGL": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "HDFS": {
+      "lines": 2000,
+      "lines_flagged": 659,
+      "rate": 0.3295
+    },
+    "HPC": {
+      "lines": 2000,
+      "lines_flagged": 81,
+      "rate": 0.0405
+    },
+    "Hadoop": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "HealthApp": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "Linux": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "Mac": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "OpenSSH": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "OpenStack": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "Proxifier": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "Spark": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "Thunderbird": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "Windows": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    },
+    "Zookeeper": {
+      "lines": 2000,
+      "lines_flagged": 0,
+      "rate": 0.0
+    }
+  },
+  "per_pattern": {
+    "system\\s*:": 740
+  },
+  "examples": {
+    "HDFS": [
+      "081109 204005 35 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.73.220:50010 is added to blk_7128370237687728475 size 67108864",
+      "081109 204132 26 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.43.115:50010 is added to blk_3050920587428079149 size 67108864",
+      "081109 204324 34 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.203.80:50010 is added to blk_7888946331804732825 size 67108864"
+    ],
+    "HPC": [
+      "2594656 node-D0 clusterfilesystem clusterfilesystem.no_server 1074279038 1 ClusterFileSystem: There is no server for ServerFileSystem domain storage234",
+      "2609055 node-D7 clusterfilesystem clusterfilesystem.no_server 1074464654 1 ClusterFileSystem: There is no server for ServerFileSystem domain storage1412",
+      "2608601 node-D7 clusterfilesystem clusterfilesystem.no_server 1074462833 1 ClusterFileSystem: There is no server for ServerFileSystem domain storage1024"
+    ]
+  },
+  "angle_bracket_invariant_held": true
+}

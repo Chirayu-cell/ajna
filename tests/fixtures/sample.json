@@ -1,0 +1,29 @@
+[
+  {
+    "time": "2024-04-28T10:00:00Z",
+    "operationName": "Sign-in activity",
+    "userPrincipalName": "alice@contoso.com",
+    "appDisplayName": "Microsoft Office 365",
+    "ipAddress": "203.0.113.10",
+    "clientAppUsed": "Browser",
+    "status": {"errorCode": 0},
+    "conditionalAccessStatus": "success",
+    "authenticationRequirement": "singleFactorAuthentication",
+    "riskLevelAggregated": "none",
+    "location": {"city": "Seattle", "countryOrRegion": "US"},
+    "deviceDetail": {"displayName": "ALICE-LAPTOP", "operatingSystem": "Windows 10"}
+  },
+  {
+    "time": "2024-04-28T10:05:00Z",
+    "operationName": "Sign-in activity",
+    "userPrincipalName": "bob@contoso.com",
+    "appDisplayName": "Azure Portal",
+    "ipAddress": "198.51.100.42",
+    "clientAppUsed": "Browser",
+    "status": {"errorCode": 50126, "failureReason": "Invalid username or password"},
+    "conditionalAccessStatus": "notApplied",
+    "authenticationRequirement": "singleFactorAuthentication",
+    "riskLevelAggregated": "medium",
+    "location": {"city": "Moscow", "countryOrRegion": "RU"}
+  }
+]

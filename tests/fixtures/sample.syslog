@@ -1,0 +1,4 @@
+<34>Apr 28 10:00:00 webserver01 sshd[1234]: Failed password for root from 203.0.113.5 port 22 ssh2
+<34>Apr 28 10:01:00 webserver01 sshd[1235]: Failed password for admin from 198.51.100.7 port 22 ssh2
+<14>Apr 28 10:02:00 webserver01 su[999]: Successful su for root by alice
+Apr 28 10:03:00 webserver01 sshd[1236]: Accepted publickey for bob from 10.0.0.20 port 54321 ssh2

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+*.key
+
+# Tooling
+.vscode/
+.idea/
+
+# Project-specific
+audit_log/
+.cache/
+*.log
+
+# EXtras 
+soc_agent_audit.jsonl
+incident_report.md
+
+
+.bench_cache/
+data/
+results/*.jsonl

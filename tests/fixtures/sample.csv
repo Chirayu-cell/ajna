@@ -1,0 +1,4 @@
+timestamp,hostname,source_ip,destination_ip,destination_port,action,user,process
+2024-04-28T10:00:00Z,proxy-01,203.0.113.10,10.0.0.5,80,GET,anonymous,nginx
+2024-04-28T10:01:00Z,proxy-01,198.51.100.42,10.0.0.5,443,POST,bob,nginx
+2024-04-28T10:02:00Z,proxy-01,192.0.2.99,10.0.0.5,8080,GET,anonymous,nginx

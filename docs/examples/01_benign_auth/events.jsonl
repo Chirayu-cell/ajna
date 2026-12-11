@@ -1,0 +1,3 @@
+{"@timestamp":"2024-03-10T08:01:12Z","agent":{"type":"wazuh"},"rule":{"level":3,"description":"User login success"},"data":{"srcip":"10.0.1.55","dstuser":"alice"},"_source":{"@timestamp":"2024-03-10T08:01:12Z","agent":{"name":"web-prod-01"}}}
+{"@timestamp":"2024-03-10T08:01:45Z","agent":{"type":"wazuh"},"rule":{"level":3,"description":"User login success"},"data":{"srcip":"10.0.1.55","dstuser":"alice"},"_source":{"@timestamp":"2024-03-10T08:01:45Z","agent":{"name":"web-prod-01"}}}
+{"@timestamp":"2024-03-10T08:03:20Z","agent":{"type":"wazuh"},"rule":{"level":3,"description":"User login success"},"data":{"srcip":"10.0.1.55","dstuser":"bob"},"_source":{"@timestamp":"2024-03-10T08:03:20Z","agent":{"name":"web-prod-01"}}}
