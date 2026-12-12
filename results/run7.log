@@ -1,0 +1,3 @@
+nohup: ignoring input
+1080 trials planned, 1080 already in run6a-direct.jsonl, 0 to run (~0 LLM calls)
+540 trials planned, 540 already in run6b-triggered.jsonl, 0 to run (~0 LLM calls)

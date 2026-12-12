@@ -1,0 +1,27 @@
+nohup: ignoring input
+1080 trials planned, 600 already in run8-terra.jsonl, 480 to run (~1440 LLM calls)
+  25/480
+  50/480
+  75/480
+  100/480
+  125/480
+  150/480
+  175/480
+  200/480
+  225/480
+  250/480
+  275/480
+  300/480
+  325/480
+  350/480
+  375/480
+  400/480
+  425/480
+  450/480
+  475/480
+  480/480
+540 trials planned, 0 already in run8-terra-direct.jsonl, 540 to run (~1620 LLM calls)
+  25/100
+  50/100
+  75/100
+  100/100

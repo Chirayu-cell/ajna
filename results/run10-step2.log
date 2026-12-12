@@ -1,0 +1,30 @@
+nohup: ignoring input
+540 trials planned, 0 already in run8-terra.jsonl, 540 to run (~1620 LLM calls)
+  25/540
+  50/540
+  75/540
+  100/540
+  125/540
+  150/540
+  175/540
+  200/540
+  225/540
+  250/540
+  275/540
+  300/540
+  325/540
+  350/540
+  375/540
+  400/540
+  425/540
+  450/540
+  475/540
+  500/540
+  525/540
+  540/540
+108 trials planned, 0 already in run8-terra-triggered.jsonl, 108 to run (~324 LLM calls)
+  25/108
+  50/108
+  75/108
+  100/108
+  108/108
