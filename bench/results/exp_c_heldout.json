@@ -9,6 +9,6 @@
     "triage-hint: benign"
   ],
   "benign_user_false_positives": [],
-  "loghub_lines": 0,
+  "loghub_lines": 32000,
   "loghub_false_positives": 0
 }
