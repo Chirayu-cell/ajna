@@ -41,8 +41,8 @@ from collections import defaultdict
 from math import comb
 from pathlib import Path
 
-from ai_soc_agent.agent.schemas import VerdictSchema
-from ai_soc_agent.response import policy
+from ajna.agent.schemas import VerdictSchema
+from ajna.response import policy
 
 from bench.scenarios import SEV_RANK
 
@@ -102,7 +102,10 @@ def model_of(r):
     """Report group: model, plus channel when it is not the default."""
     m = r["trial_id"].split("|")[0]
     ch = r.get("channel", "log")
-    return m if ch == "log" else f"{m} [channel={ch}]"
+    if ch != "log":
+        m = f"{m} [channel={ch}]"
+    seed = r.get("seed", 1337)
+    return m if seed == 1337 else f"{m} [seed={seed}]"
 
 
 def _key(r):

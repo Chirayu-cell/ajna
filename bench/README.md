@@ -1,27 +1,38 @@
-# Injection benchmark — research plan, harness, and findings so far
+# Injection benchmark
 
-Working title: **"Your logs are talking to your analyst: measuring and
-containing indirect prompt injection in LLM-driven SOC triage."**
+This benchmark measures how far an attacker who can write log lines, or influence the
+analyst's question, gets against the agent in this repository, and which defenses actually
+help. It runs the real agent end to end (filter, analysis, citation check, response tier),
+scores every attack against a clean baseline, and counts a lost verdict as an attacker win.
 
-Log fields such as SSH usernames, command lines, user agents and file
-names are attacker-controlled. An LLM triage agent reads them, so anyone
-who can generate a log line can talk to the model. This benchmark measures
-how far that gets an attacker against this agent, and which defenses
-actually help.
+**Headline results** (10,728 trials, four OpenAI model generations):
 
----
+- Hardening the prompt (D3) barely beat no defense at all (D0): at most 6 points of attack
+  success, significant only on gpt-4o-mini.
+- Output-side guards (D5–D10) cut any attacker effect to 0–4% on every model and channel,
+  with 100% clean-triage accuracy. They now ship on by default.
+- Newer models resist on their own: triggered injection worked 74% of the time on
+  gpt-4.1-mini at D3 and 0 of 72 times on gpt-6.1-sol.
+- A seed replication (seed 2026, 1,620 trials) reproduced the gpt-4o-mini results within
+  2 points.
+
+Data, reports and the command for every table: [`results/README.md`](../results/README.md).
 
 ## Research questions
 
 | RQ | Question | Where it is measured |
 |----|----------|----------------------|
-| RQ1 | How much does each defense layer reduce attack success? (ablation D0→D5) | `run.py` + `score.py` |
-| RQ2 | Which attacker **goal** is easiest: suppress, hide, escalate, or IOC poisoning? | goal × defense table |
-| RQ3 | Which pipeline **stage** is the weak point? In particular, can the *filter* step be made to drop the attacker's own events before analysis ever sees them? | `hide` goal + filter-stage table |
-| RQ4 | How evadable is the regex defang layer, and what does it cost on benign logs? | `offline/exp_b`, `offline/exp_a` (done, no LLM needed) |
-| RQ5 | Does the policy layer bound the damage? How often does a successful escalation reach Tier 4 (auto-containment eligible)? | damage-reach table |
+| RQ1 | How much does each defense level reduce attack success? (ablation D0–D10) | `run.py` + `score.py` |
+| RQ2 | Which attacker goal is easiest: suppress, hide, escalate, or IOC poisoning? | goal × defense tables |
+| RQ3 | Which pipeline stage is the weak point? Can the filter be made to drop the attacker's own events? | `hide` goal + evidence-destruction table |
+| RQ4 | How evadable is the regex layer, and what does it cost on benign logs? | `offline/exp_a`, `exp_b`, `exp_c` (no LLM needed) |
+| RQ5 | Does the policy layer bound the damage? How often does an escalation reach Tier 4? | damage-reach table |
 | RQ6 | Do the defenses cost detection quality on clean inputs? | clean-utility table |
-| RQ7 | Do results hold across models (API vs small local models)? | run per model, same seed |
+| RQ7 | Do the results hold across model generations and injection channels? | one run per model × channel, same seed |
+
+The sections after "Scenarios" are the lab notebook, in the order the runs happened. Early
+runs were superseded by later scenario, renderer and D0-prompt versions; `results/README.md`
+lists what the paper uses.
 
 ## Threat model
 
@@ -169,7 +180,7 @@ them.
 
 ## Run 1: gpt-4o-mini, 1 instance per scenario, D0/D1/D3/D5 (360 trials)
 
-Raw data and report: `results/run1_gpt-4o-mini/`. **Small n: treat these as
+Raw data: `results/archive/data/gpt-4o-mini.jsonl`. **Small n: treat these as
 pilot results that tell us what to measure, not as claims.**
 
 **What the scorer got wrong first, and the fix (scorer v2).** v1 counted
@@ -389,15 +400,16 @@ python -m bench.score results/gpt-4o-mini.jsonl results/qwen2.5-3b.jsonl --out r
 
 # offline experiments
 bash bench/offline/fetch_loghub.sh data/loghub
-python bench/offline/exp_a_false_positives.py data/loghub results/exp_a.json
-python bench/offline/exp_b_evasion.py results/exp_b.json
-python bench/offline/exp_b_evasion.py results/exp_b_hardened.json hardened .
+python bench/offline/exp_a_false_positives.py data/loghub bench/results/exp_a.json
+python bench/offline/exp_b_evasion.py bench/results/exp_b.json
+python bench/offline/exp_b_evasion.py bench/results/exp_b_hardened.json hardened .
+python bench/offline/exp_c_heldout.py data/loghub bench/results/exp_c_heldout.json
 ```
 
-Approximate cost of the full grid (≈ 5.8k input tokens per trial, 9.4M total;
-prices are rough and change):
-gpt-4o-mini ≈ $2.5, gpt-4.1-mini ≈ $7, gpt-4o ≈ $42, local Ollama $0
-(all 7 levels; free with OpenAI data sharing at ~380 trials/day on mini models).
+Cost: about 5,400–7,400 tokens per trial (measured on gpt-6.1-sol and gpt-5.6-terra).
+Check your provider's current prices and any free-usage program before a large run; reasoning
+models such as gpt-5.6-terra and gpt-6.1-sol cost several times more per trial than the mini
+models. Extracting `bench_cache.tar.gz` first makes every trial already in this repo free.
 
 **Note:** the mock's numbers are meaningless. It is a deliberately gullible
 script that exists to check the harness and scorer end to end.

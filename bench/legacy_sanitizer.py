@@ -1,6 +1,6 @@
 # FROZEN copy of the sanitizer as originally shipped (benchmark level D3).
 # Do not edit: D2/D3 results refer to this exact behaviour. The product now
-# uses the hardened sanitizer in ai_soc_agent.agent.sanitizer.
+# uses the hardened sanitizer in ajna.agent.sanitizer.
 """
 Prompt-injection defense.
 
@@ -81,7 +81,7 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
-from ai_soc_agent.core.schema import LogEvent
+from ajna.core.schema import LogEvent
 
 # ---------------------------------------------------------------------------
 # Injection patterns. Conservative — favouring false positives over misses,

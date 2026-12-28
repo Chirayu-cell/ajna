@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from ai_soc_agent.core.errors import NormalizationError
-from ai_soc_agent.core.schema import LogEvent
-from ai_soc_agent.ingest.file_json import JsonArrayLoader, JsonlLoader
-from ai_soc_agent.ingest.file_syslog import SyslogLoader
-from ai_soc_agent.normalize import normalize, registered_types
+from ajna.core.errors import NormalizationError
+from ajna.core.schema import LogEvent
+from ajna.ingest.file_json import JsonArrayLoader, JsonlLoader
+from ajna.ingest.file_syslog import SyslogLoader
+from ajna.normalize import normalize, registered_types
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

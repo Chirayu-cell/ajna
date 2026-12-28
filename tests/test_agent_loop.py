@@ -9,14 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from ai_soc_agent.agent.loop import VerdictRejected, investigate
-from ai_soc_agent.agent.schemas import (
+from ajna.agent.loop import VerdictRejected, investigate
+from ajna.agent.schemas import (
     FilterSchema,
     IntentSchema,
     TimeWindow,
     VerdictSchema,
 )
-from ai_soc_agent.core.schema import (
+from ajna.core.schema import (
     EventFields,
     HostFields,
     LogEvent,

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark, please cite it as below."
+title: "Ajna: an LLM SOC triage agent and prompt-injection benchmark"
+version: 1.0.0
+date-released: 2026-12-28
+license: MIT
+authors:
+  - family-names: Paliwal
+    given-names: Chirayu
+repository-code: "https://github.com/Chirayu-cell/ajna"
+keywords:
+  - prompt injection
+  - security operations
+  - LLM agents
+  - MITRE ATLAS
+  - benchmark

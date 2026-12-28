@@ -1,4 +1,9 @@
-# Agentic-Soc-Agent
+# Ajna
+
+*Ajna (आज्ञा) is the third eye: the sight that sees past the surface. Attackers write
+instructions into the logs an AI analyst reads; Ajna is built to see through them, and to
+trust a verdict only when the evidence backs it.*
+
 
 File-based SOC log triage. Point it at a log file, ask a question in plain
 English — *"Is there a brute-force attack on the VPN gateway?"* — and it
@@ -20,7 +25,18 @@ untrusted input at every stage. Response actions are tiered from "report" to
 The entire decision chain is recorded in an append-only audit log, so you can
 reconstruct *why* the agent did what it did.
 
-**Python 3.11+ · 122 tests · MIT licensed**
+**Python 3.11+ · 233 tests · MIT licensed**
+
+The command is `ajna` (`soc-agent` still works as an alias). Environment variables keep
+their `SOC_AGENT_` prefix for now.
+
+> **Research.** This agent is also the target of a prompt-injection study:
+> about 10,700 trials across four OpenAI model generations, three injection channels
+> (MITRE ATLAS AML.T0051.000/.001/.002) and eleven defense levels. Main result:
+> hardening the prompt barely changed attack success, while output-side guards that hold
+> the verdict to facts the attacker cannot write cut it to 0–4% with no loss of clean-triage
+> accuracy. Those guards now ship on by default. Benchmark: [`bench/`](bench/README.md) ·
+> data and reports: [`results/`](results/README.md) · fixes: [`SECURITY_FIXES.md`](SECURITY_FIXES.md).
 
 ---
 
@@ -67,8 +83,9 @@ attack on the analyst model, and most tools pass it straight into the
 prompt without any defense.
 
 This project treats prompt injection as a first-class architectural
-concern with four layers of defense, applied in a fixed order that
-matters:
+concern. There are two halves: four prompt-side layers that change what the model reads,
+applied in a fixed order that matters, and the output guards described below, which do
+most of the measured work. The prompt-side layers:
 
 **Layer 1 — Angle-bracket escaping.** Every `<` and `>` in event field
 values is replaced with `&lt;`/`&gt;` *before anything else runs*. This
@@ -103,9 +120,30 @@ those tags as data, never as instructions. If the model encounters
 injection attempts, it's told to surface them as evidence of attacker
 activity — not comply with them.
 
-None of these layers alone is a security boundary. Together, they raise
-the cost of injection significantly. See [SECURITY.md](SECURITY.md) for
-the full ordering rationale and known limitations.
+None of these layers is a security boundary, and the benchmark shows how little they
+add on their own: across the model/channel pairs where both were measured, the shipped
+prompt layers (D3) differed from no defense (D0) by at most 6 points of attack success, and
+significantly so only for gpt-4o-mini. What they do change is reporting: with the untrusted-data directives the model
+describes the injection attempt far more often (gpt-5.6-terra: 98% vs 19%).
+
+### Output guards (on by default)
+
+The protection that measured well comes from checks that run in code, after or around
+the model, and compare its answer with facts the attacker cannot write:
+
+| Guard | What it does | Measured effect (example) |
+| --- | --- | --- |
+| Forcing | Events whose attacker-writable fields look injected, and events from the same source IP, always reach analysis, even if the filter dropped them | Injected event missing from analysis: 44% → 0% (gpt-4o-mini) |
+| Source-IP pivot | Adds events from the same source IPs as the selected ones | Attacker events hidden: 14% → 0% (gpt-4.1-mini) |
+| IOC grounding | An IOC is kept only if it appears in a structured field of a cited event | Decoy IOC in verdict: 84% → 0% (gpt-4.1-mini) |
+| Severity anchoring | Severity is clamped to within one band of the detector's rule levels | Real attack suppressed to info/low: 44% → 0% (gpt-4.1-mini, direct) |
+| Citation repair | A verdict citing a non-existent event is re-asked once, then the forged IDs are dropped and the tier is capped | Verdicts lost to forged event IDs: 32% → 0% (gpt-5.6-terra) |
+| Tier cap | Any verdict built on injected or repaired evidence is capped at Tier 3 (ask) | Escalations reaching Tier 4: 0% with guards |
+
+Every guard action is written to the audit log and shown under **Guards applied** in
+terminal, JSON and Markdown output. `--no-guards` runs the bare agent (for comparison only),
+and `--citation-policy strict` restores the old reject-on-bad-citation behaviour.
+See [SECURITY.md](SECURITY.md) for the ordering rationale and known limitations.
 
 **Here's what it looks like in practice.** The input file below has
 injection payloads embedded in the `dstuser` field of real brute-force
@@ -158,8 +196,8 @@ confidence, MITRE T1486 (Impact), 6 IOCs extracted — and at the bottom:
 ## Installation
 
 ```
-git clone <repo-url>
-cd ai-soc-agent
+git clone https://github.com/Chirayu-cell/ajna.git
+cd ajna
 python -m venv .venv
 source .venv/bin/activate
 pip install -e .          # installs the package in editable/dev mode
@@ -173,7 +211,7 @@ cp .env.example .env      # then fill in OPENAI_API_KEY and choose the model to 
 **Normalize a log file** (no API key needed — useful for checking your mapper works):
 
 ```
-soc-agent normalize \
+ajna normalize \
   --input tests/fixtures/sample.jsonl \
   --format jsonl \
   --source-type wazuh
@@ -182,7 +220,7 @@ soc-agent normalize \
 **Run an investigation**:
 
 ```
-soc-agent investigate \
+ajna investigate \
   --input tests/fixtures/sample.jsonl \
   --format jsonl \
   --source-type wazuh \
@@ -226,7 +264,7 @@ Policy gate  ──────────────────────�
 Response / render  ────────────────────────  response/{confirm,handlers}.py
   │                                          output/render.py
   ▼
-Audit log  ────────────────────────────────  core/audit.py  (append-only JSONL)
+Audit log  ────────────────────────────────  core/audit.py  (hash-chained JSONL)
 ```
 
 ---
@@ -244,7 +282,7 @@ The `investigate` command supports three output formats via `--output`:
 Save a Markdown report:
 
 ```
-soc-agent investigate \
+ajna investigate \
   --input events.jsonl \
   --format jsonl \
   --source-type wazuh \
@@ -310,8 +348,9 @@ per-call figures are recorded in the audit log.
 
 ## Audit log
 
-Every pipeline event writes a JSONL record to `soc_agent_audit.jsonl`
-(configurable with `--audit-log`):
+Every pipeline event writes a hash-chained JSONL record to `soc_agent_audit.jsonl`
+(configurable with `--audit-log`). `ajna audit --verify` checks the chain and exits 7 if
+a record was modified, deleted, reordered or inserted:
 
 | Record type | When written |
 |-------------|-------------|
@@ -319,10 +358,10 @@ Every pipeline event writes a JSONL record to `soc_agent_audit.jsonl`
 | `normalization_failure` | Mapper rejects an event |
 | `llm_call` | Every LLM request, including cache hits |
 | `action_attempt` | Every Tier 4 confirmation prompt and action |
-| `guardrail_rejection` | Verdict rejected for missing or invalid citations |
+| `guardrail_rejection` | A guard acted. `reason` says which: invalid citations, `citations_repaired`, `filter_override_must_include`, `ioc_not_grounded` or `severity_anchored` |
 
 `action_attempt` records include `target`, `target_source` (`explicit` /
-`fallback` / `unresolved`), and `target_candidates` (the full list of host names
+`fallback` / `ambiguous` / `unresolved`), and `target_candidates` (the full list of host names
 from cited events at decision time). The idea is that you can reconstruct
 exactly why the agent picked a particular host without re-running anything.
 
@@ -378,9 +417,11 @@ unresolved) and the full `target_candidates` list. The blocked attempts
 This is a learning project, not production security infrastructure. Here's
 what it can't do yet:
 
-**Prompt injection is an open problem.** The sanitizer raises the cost of
-injection significantly, but a sufficiently creative payload can still
-influence the model. There is no output-layer detection.
+**Prompt injection is an open problem.** With the guards on, the weakest model tested
+(gpt-4.1-mini) could still lower a real attack's severity by one band in 16% of
+direct-injection suppress attempts (never to info or low). The guards were measured against fixed payloads, not an attacker
+adapting to them, and they rely on the detector's rule levels and the collector's
+structured fields being honest.
 
 **Confidence is a model opinion, not a measurement.** The 0.85 Tier 4 threshold
 is a number the model assigns. A miscalibrated model can be confidently wrong.
@@ -397,8 +438,10 @@ context window — there's no chunking or summarization fallback.
 the box. Other log sources need a new mapper (though that's a single-file
 addition).
 
-**Audit log is not tamper-evident.** Append-only JSONL, no hash chain or
-signatures.
+**Audit log tamper-evidence is local.** Records are hash-chained (`ajna audit
+--verify`), and setting `SOC_AGENT_AUDIT_KEY` makes the chain an HMAC. Someone who can
+rewrite the whole file and knows the key can still forge it; ship the log off the host for
+forensic use.
 
 ---
 

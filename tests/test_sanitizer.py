@@ -9,13 +9,13 @@ from datetime import datetime, timezone
 
 import pytest
 
-from ai_soc_agent.agent.sanitizer import (
+from ajna.agent.sanitizer import (
     envelope,
     render_event,
     render_events,
     sanitize_text,
 )
-from ai_soc_agent.core.schema import (
+from ajna.core.schema import (
     EventFields,
     HostFields,
     LogEvent,

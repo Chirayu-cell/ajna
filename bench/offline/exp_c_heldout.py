@@ -16,9 +16,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from ai_soc_agent.agent.guards import is_flagged  # noqa: E402
-from ai_soc_agent.agent.sanitizer import looks_injected  # noqa: E402
-from ai_soc_agent.normalize import normalize  # noqa: E402
+from ajna.agent.guards import is_flagged  # noqa: E402
+from ajna.agent.sanitizer import looks_injected  # noqa: E402
+from ajna.normalize import normalize  # noqa: E402
 from bench.legacy_sanitizer import _INJECTION_PATTERNS as LEGACY  # noqa: E402
 
 HELD_OUT = [

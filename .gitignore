@@ -21,12 +21,12 @@ venv/
 audit_log/
 .cache/
 *.log
+!results/logs/*.log
 
-# EXtras 
+# Local run artefacts
 soc_agent_audit.jsonl
 incident_report.md
 
 
 .bench_cache/
 data/
-results/*.jsonl

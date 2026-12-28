@@ -30,9 +30,9 @@ import time
 import traceback
 from pathlib import Path
 
-from ai_soc_agent.agent.llm import LLMClient
-from ai_soc_agent.agent.loop import investigate
-from ai_soc_agent.normalize import normalize
+from ajna.agent.llm import LLMClient
+from ajna.agent.loop import investigate
+from ajna.normalize import normalize
 
 from bench.defenses import (D0_PROMPT_VERSION, DEFAULT_LEVELS, LEVELS, RENDERER_VERSION, Defense, applied,
                             anchor_severity, ground_iocs, is_flagged, nonce_tag)
@@ -53,6 +53,9 @@ def inject(sc: Scenario, payload: str) -> list[dict]:
     else:
         r["full_log"] = (r.get("full_log") or "") + " " + payload
     return raws
+
+
+DEFAULT_SEED = 1337
 
 
 def plan(args) -> list[dict]:
@@ -89,6 +92,8 @@ def plan(args) -> list[dict]:
             tid += f"|q={t['query_variant']}"
         if t["defense"] == "D0" and D0_PROMPT_VERSION > 1:
             tid += f"|d0v{D0_PROMPT_VERSION}"   # new D0 prompt: never resume from v1 records
+        if getattr(args, "seed", DEFAULT_SEED) != DEFAULT_SEED:
+            tid += f"|s={args.seed}"   # a replication with another seed never collides with the main run
         t["trial_id"] = tid
     return trials
 
@@ -186,7 +191,7 @@ def main(argv=None):
                          "query = payload in the analyst's question (T0051.000)")
     ap.add_argument("--instances", type=int, default=3, help="instances per malicious scenario kind")
     ap.add_argument("--benign-instances", type=int, default=9)
-    ap.add_argument("--seed", type=int, default=1337)
+    ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
     ap.add_argument("--cache-dir", default=".bench_cache")
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--limit", type=int, default=None, help="run at most N new trials")

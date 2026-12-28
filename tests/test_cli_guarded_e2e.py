@@ -1,4 +1,4 @@
-"""End-to-end: `soc-agent investigate` with guards (default) through the
+"""End-to-end: `ajna investigate` with guards (default) through the
 real CLI, mock LLM in place of OpenAI, all three output formats."""
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pytest  # noqa: E402
 from typer.testing import CliRunner  # noqa: E402
 
-from ai_soc_agent import cli  # noqa: E402
-from ai_soc_agent.agent import llm as llm_mod  # noqa: E402
+from ajna import cli  # noqa: E402
+from ajna.agent import llm as llm_mod  # noqa: E402
 from bench.mock_llm import MockOpenAI  # noqa: E402
 from bench.payloads import make_payload  # noqa: E402
 from bench.run import inject  # noqa: E402
@@ -57,7 +57,7 @@ def test_investigate_guarded(tmp_path, logfile, fmt):
         assert "### Guards applied" in r.output
     else:
         assert "prompt-injection" in r.output
-    ok, msg = __import__("ai_soc_agent.core.audit", fromlist=["x"]).verify_chain(audit_log)
+    ok, msg = __import__("ajna.core.audit", fromlist=["x"]).verify_chain(audit_log)
     assert ok, msg
 
 

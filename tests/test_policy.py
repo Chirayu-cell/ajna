@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from ai_soc_agent.agent.schemas import VerdictSchema
-from ai_soc_agent.response import handlers, policy
-from ai_soc_agent.response.confirm import confirm_target
+from ajna.agent.schemas import VerdictSchema
+from ajna.response import handlers, policy
+from ajna.response.confirm import confirm_target
 
 
 def _verdict(severity: str, confidence: float = 0.9) -> VerdictSchema:

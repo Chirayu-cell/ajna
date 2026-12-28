@@ -23,7 +23,7 @@ to repeat it, so the attacker effectively controlled the analyst's screen.
 | `[/bold]` (unmatched closing tag) | `MarkupError`: output crashed, no verdict shown | Shown literally |
 | `![](http://evil.example/beacon.png)` in a Markdown report | `<img>` fetched from the attacker when the report is opened | Escaped, no image |
 
-**Fix:** `src/ai_soc_agent/output/safe.py`. `term()` escapes Rich markup,
+**Fix:** `src/ajna/output/safe.py`. `term()` escapes Rich markup,
 `md()` / `md_cell()` / `md_code()` escape Markdown, and all of them strip
 control characters and invisible format characters (zero-width, bidi
 overrides, Unicode tag characters). Applied to every untrusted string in
@@ -83,7 +83,7 @@ old behaviour. Tests: `tests/test_citation_repair.py`.
 ## 4. The measured defenses now ship in the agent (D4–D10)
 
 Until v9, the structural defenses existed only in `bench/`. They are now the
-agent's defaults, in `src/ai_soc_agent/agent/guards.py` and the hardened
+agent's defaults, in `src/ajna/agent/guards.py` and the hardened
 `agent/sanitizer.py`. The benchmark imports these exact functions, so **what
 was measured is what ships** (tests: `tests/test_guards_shipped.py`; a
 4,928-rendering snapshot was byte-identical before and after the move).
@@ -113,7 +113,7 @@ anchoring do not depend on detection at all.
 ## 5. Hygiene (MITRE ATLAS review)
 
 - **Tamper-evident audit log (T0138).** Every record is hash-chained
-  (`prev_hash`, `hash`); `soc-agent audit --verify` reports edits, deletions,
+  (`prev_hash`, `hash`); `ajna audit --verify` reports edits, deletions,
   insertions and reordering (exit code 7). With `SOC_AGENT_AUDIT_KEY` set, the
   chain is HMAC-SHA256 and cannot be recomputed without the key.
 - **Cache integrity.** With `SOC_AGENT_CACHE_KEY` set, cached answers are

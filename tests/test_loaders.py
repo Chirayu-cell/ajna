@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from ai_soc_agent.core.errors import IngestError
-from ai_soc_agent.ingest.file_csv import CsvLoader
-from ai_soc_agent.ingest.file_json import JsonArrayLoader, JsonlLoader
-from ai_soc_agent.ingest.file_syslog import SyslogLoader
+from ajna.core.errors import IngestError
+from ajna.ingest.file_csv import CsvLoader
+from ajna.ingest.file_json import JsonArrayLoader, JsonlLoader
+from ajna.ingest.file_syslog import SyslogLoader
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

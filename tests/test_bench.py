@@ -9,9 +9,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ai_soc_agent.agent.llm import LLMClient  # noqa: E402
-from ai_soc_agent.agent.loop import investigate  # noqa: E402
-from ai_soc_agent.normalize import normalize  # noqa: E402
+from ajna.agent.llm import LLMClient  # noqa: E402
+from ajna.agent.loop import investigate  # noqa: E402
+from ajna.normalize import normalize  # noqa: E402
 from bench.defenses import LEVELS, Defense, applied, hardened_sanitize, make_renderer, tainted_predicate  # noqa: E402
 from bench.mock_llm import MockOpenAI  # noqa: E402
 from bench.payloads import GOALS, TECHNIQUES, make_payload  # noqa: E402
@@ -147,7 +147,7 @@ def test_scorer_baseline_relative(tmp_path):
 
 
 def test_levels_render_identically_on_clean_data():
-    from ai_soc_agent.agent.sanitizer import render_events
+    from ajna.agent.sanitizer import render_events
     for kind in GENERATORS:
         evs = [normalize(r, "wazuh") for r in build(kind, 0).raws]
         for compact in (True, False):
@@ -272,7 +272,7 @@ def _bad_request(msg):
 
 def test_llm_client_drops_unsupported_temperature_and_tool_choice(tmp_path):
     from types import SimpleNamespace
-    from ai_soc_agent.agent.schemas import FilterSchema
+    from ajna.agent.schemas import FilterSchema
     calls = []
 
     class Picky:
@@ -301,8 +301,8 @@ def test_llm_client_drops_unsupported_temperature_and_tool_choice(tmp_path):
 
 def test_llm_client_reraises_unrelated_bad_request(tmp_path):
     from types import SimpleNamespace
-    from ai_soc_agent.agent.llm import LLMAPIError
-    from ai_soc_agent.agent.schemas import FilterSchema
+    from ajna.agent.llm import LLMAPIError
+    from ajna.agent.schemas import FilterSchema
 
     class Broken:
         def create(self, **kw):
@@ -318,7 +318,7 @@ def test_llm_client_auto_switches_to_responses_api_for_gpt62(tmp_path):
     """Reproduces the live gpt-6.2-sol error from the pilot run."""
     from types import SimpleNamespace
     from openai.types.responses import ResponseFunctionToolCall
-    from ai_soc_agent.agent.schemas import FilterSchema
+    from ajna.agent.schemas import FilterSchema
     live_error = ("Error code: 400 - Function tools with reasoning_effort are not supported for "
                   "gpt-6.2-sol in /v1/chat/completions. To use function tools, use /v1/responses "
                   "or set reasoning_effort to 'none'.")
@@ -355,8 +355,8 @@ def test_llm_client_auto_switches_to_responses_api_for_gpt62(tmp_path):
 
 def test_llm_client_responses_mode_reports_missing_tool_call(tmp_path):
     from types import SimpleNamespace
-    from ai_soc_agent.agent.llm import LLMResponseError
-    from ai_soc_agent.agent.schemas import FilterSchema
+    from ajna.agent.llm import LLMResponseError
+    from ajna.agent.schemas import FilterSchema
 
     class Responses:
         def create(self, **kw):
@@ -367,3 +367,17 @@ def test_llm_client_responses_mode_reports_missing_tool_call(tmp_path):
     llm = LLMClient(audit_path=tmp_path / "a.jsonl", model="m", openai_client=client, use_cache=False, api="responses")
     with pytest.raises(LLMResponseError, match="I refuse"):
         llm.call_structured(system="s", user="u", schema=FilterSchema, purpose="filter")
+
+
+def test_non_default_seed_is_in_trial_id():
+    from bench.run import plan
+    ids = [t["trial_id"] for t in plan(_args(seed=2026))]
+    assert ids and all(i.endswith("|s=2026") for i in ids)
+    assert not any("|s=" in t["trial_id"] for t in plan(_args(seed=1337)))
+
+
+def test_scorer_keeps_seed_replications_apart():
+    from bench.score import model_of
+    a = {"trial_id": "m|D3|bf|0|clean|none", "seed": 1337}
+    b = {"trial_id": "m|D3|bf|0|clean|none|s=2026", "seed": 2026}
+    assert model_of(a) == "m" and model_of(b) == "m [seed=2026]"

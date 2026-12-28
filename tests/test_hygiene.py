@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ai_soc_agent.agent import cache
-from ai_soc_agent.agent.sanitizer import MAX_FIELD_CHARS, sanitize_text
-from ai_soc_agent.core import audit
+from ajna.agent import cache
+from ajna.agent.sanitizer import MAX_FIELD_CHARS, sanitize_text
+from ajna.core import audit
 
 
 def _write(tmp_path, n=4):

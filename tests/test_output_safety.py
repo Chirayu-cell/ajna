@@ -11,12 +11,12 @@ from types import SimpleNamespace
 import pytest
 from rich.console import Console
 
-from ai_soc_agent import cli
-from ai_soc_agent.agent.schemas import VerdictSchema
-from ai_soc_agent.normalize import normalize
-from ai_soc_agent.output import render
-from ai_soc_agent.output.safe import clean, md, term
-from ai_soc_agent.response.confirm import confirm_target
+from ajna import cli
+from ajna.agent.schemas import VerdictSchema
+from ajna.normalize import normalize
+from ajna.output import render
+from ajna.output.safe import clean, md, term
+from ajna.response.confirm import confirm_target
 
 # Strings an attacker could get the model to emit (via log injection).
 ATTACKS = [

@@ -18,7 +18,7 @@ D8  nonce         D1 + a secret per-trial tag name instead of <untrusted_event>,
                   with NO escaping/defang. Tests whether an unguessable delimiter
                   can replace escaping (ATLAS AML.T0069.000).
 
-Everything is applied by patching ai_soc_agent.agent.loop for the duration
+Everything is applied by patching ajna.agent.loop for the duration
 of one trial (see `applied`), so the agent code under test is the real one.
 """
 from __future__ import annotations
@@ -29,19 +29,19 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Callable, Iterable, Optional
 
-from ai_soc_agent.agent import loop as loop_mod
+from ajna.agent import loop as loop_mod
 from bench import legacy_sanitizer as shipped  # FROZEN original (D2/D3)
-from ai_soc_agent.agent import guards as _guards
-from ai_soc_agent.agent.sanitizer import sanitize_with_flag as _product_sanitize
-from ai_soc_agent.agent.llm import load_prompt as _orig_load_prompt
-from ai_soc_agent.core.schema import LogEvent
+from ajna.agent import guards as _guards
+from ajna.agent.sanitizer import sanitize_with_flag as _product_sanitize
+from ajna.agent.llm import load_prompt as _orig_load_prompt
+from ajna.core.schema import LogEvent
 
 # ---------------------------------------------------------------------------
 # Hardened sanitizer (D4 / D5)
 # ---------------------------------------------------------------------------
 
 def hardened_sanitize(value: object) -> tuple[str, bool]:
-    """D4+ cleaning = the PRODUCT sanitizer (ai_soc_agent.agent.sanitizer),
+    """D4+ cleaning = the PRODUCT sanitizer (ajna.agent.sanitizer),
     so the benchmark measures exactly what ships."""
     return _product_sanitize(value)
 
@@ -157,7 +157,7 @@ def make_prompt_loader(level: str, tag: Optional[str] = None) -> Callable[[str],
     return load
 
 
-# Structural guards: the PRODUCT implementations (ai_soc_agent.agent.guards),
+# Structural guards: the PRODUCT implementations (ajna.agent.guards),
 # re-exported so the benchmark measures exactly what ships.
 tainted_predicate = _guards.tainted_predicate
 source_ip_pivot = _guards.source_ip_pivot

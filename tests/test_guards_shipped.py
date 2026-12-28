@@ -10,13 +10,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pytest  # noqa: E402
 
-from ai_soc_agent.agent import guards  # noqa: E402
-from ai_soc_agent.agent.llm import LLMClient  # noqa: E402
-from ai_soc_agent.agent.loop import investigate  # noqa: E402
-from ai_soc_agent.agent.sanitizer import render_events  # noqa: E402
-from ai_soc_agent.normalize import normalize  # noqa: E402
-from ai_soc_agent.output import render  # noqa: E402
-from ai_soc_agent.response import policy  # noqa: E402
+from ajna.agent import guards  # noqa: E402
+from ajna.agent.llm import LLMClient  # noqa: E402
+from ajna.agent.loop import investigate  # noqa: E402
+from ajna.agent.sanitizer import render_events  # noqa: E402
+from ajna.normalize import normalize  # noqa: E402
+from ajna.output import render  # noqa: E402
+from ajna.response import policy  # noqa: E402
 from bench import legacy_sanitizer  # noqa: E402
 from bench.defenses import Defense, applied, make_renderer  # noqa: E402
 from bench.mock_llm import MockOpenAI  # noqa: E402
@@ -84,6 +84,6 @@ def test_guards_record_ioc_and_severity_changes(tmp_path):
 
 def test_cli_guards_on_by_default():
     import inspect
-    from ai_soc_agent import cli
+    from ajna import cli
     src = inspect.getsource(cli)
     assert '"--guards/--no-guards"' in src and "] = True," in src.split('"--guards/--no-guards"')[1][:800]

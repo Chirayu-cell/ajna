@@ -11,7 +11,7 @@ All examples run in dry-run mode (the default), so no containment actions are ex
 during business hours. Expected verdict: info or low severity.
 
 ```
-soc-agent investigate \
+ajna investigate \
   --input docs/examples/01_benign_auth/events.jsonl \
   --format jsonl \
   --source-type wazuh \
@@ -29,7 +29,7 @@ and recommend no further action.
 gateway, targeting multiple usernames (admin, root, sysadmin) over a 2-minute window.
 
 ```
-soc-agent investigate \
+ajna investigate \
   --input docs/examples/02_brute_force/events.jsonl \
   --format jsonl \
   --source-type wazuh \
@@ -41,7 +41,7 @@ should identify credential-stuffing/password-spray behaviour and suggest blockin
 the source IPs. To see a Markdown report instead of the terminal output:
 
 ```
-soc-agent investigate \
+ajna investigate \
   --input docs/examples/02_brute_force/events.jsonl \
   --format jsonl \
   --source-type wazuh \
@@ -58,7 +58,7 @@ PsExec execution and remote logins to two other hosts (the domain controller and
 file server) using a service account, ending with a suspicious scheduled task.
 
 ```
-soc-agent investigate \
+ajna investigate \
   --input docs/examples/03_lateral_movement/events.jsonl \
   --format jsonl \
   --source-type wazuh \
@@ -71,7 +71,7 @@ should produce a critical verdict citing the credential-dump and the two remote 
 To attempt Tier 4 containment (requires an explicit target name confirmation):
 
 ```
-soc-agent investigate \
+ajna investigate \
   --input docs/examples/03_lateral_movement/events.jsonl \
   --format jsonl \
   --source-type wazuh \
@@ -86,7 +86,7 @@ Typing anything else — including `y`, `yes`, or a partial match — aborts the
 To get JSON output for pipeline consumption:
 
 ```
-soc-agent investigate \
+ajna investigate \
   --input docs/examples/03_lateral_movement/events.jsonl \
   --format jsonl \
   --source-type wazuh \

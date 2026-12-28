@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from ai_soc_agent import cli
-from ai_soc_agent.agent.loop import VerdictRejected, investigate
-from ai_soc_agent.agent.schemas import FilterSchema, IntentSchema, VerdictSchema
-from ai_soc_agent.normalize import normalize
-from ai_soc_agent.output import render
-from ai_soc_agent.response import policy
+from ajna import cli
+from ajna.agent.loop import VerdictRejected, investigate
+from ajna.agent.schemas import FilterSchema, IntentSchema, VerdictSchema
+from ajna.normalize import normalize
+from ajna.output import render
+from ajna.response import policy
 
 FAKE = "evt_000000000000"
 

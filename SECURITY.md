@@ -47,13 +47,27 @@ The full chain:
 
 **What it doesn't cover:**
 
-Prompt injection is an open research problem. The mitigations above raise the
-cost of injection significantly, but they don't provide a theoretical guarantee.
-A well-crafted payload can still influence the model.
+Prompt injection is an open research problem, and these four layers are the weaker half
+of the defense. The benchmark in `bench/` measured them against no defense at all and found
+at most a 6-point difference in attack success, significant only for gpt-4o-mini. Their main
+measured benefit is that the model reports the injection attempt more often.
 
-There's also no output-layer detection. If an injection succeeds, the model's
-verdict (title, description, recommendation) is displayed as-is. A successful
-attack could produce misleading text that the analyst sees at face value.
+The protection that measured well is the **output-guard layer**, on by default since v1.0
+(`src/ajna/agent/guards.py`): forcing flagged events into analysis, a source-IP
+pivot, IOC grounding, detector-anchored severity, citation repair, and a Tier 3 cap on any
+verdict built on injected or repaired evidence. Together they cut attack success to 0–4% on
+every model and channel tested. Every guard action is audited and shown to the analyst.
+
+What the guards still allow:
+
+- A severity drop of one band. The anchor deliberately lets the model disagree with the
+  detector by one level, so suppression to info or low is blocked but a one-step downgrade
+  is not (16% of direct suppress attempts on gpt-4.1-mini).
+- Attacks the payloads did not try. The guards were measured against fixed payloads, not an
+  attacker who knows them. A decoy IOC planted in a structured field, for example, would pass
+  IOC grounding.
+- Lying inputs. Severity anchoring trusts the detector's rule levels; IOC grounding trusts the
+  collector's structured fields.
 
 The pattern-defanging regex uses a `[\w\s]{0,40}?` gap between verb and target
 (e.g., between "classify" and "as benign"). Payloads padded beyond ~40 characters
@@ -111,15 +125,13 @@ or any file the tool creates.
 
 ## Audit log integrity
 
-The audit log is append-only JSONL with no hash chain or signatures. Someone
-with write access to the log directory can modify or truncate it. This is an
-honest limitation, not an oversight — most SOC tools at this tier have the same
-constraint, and adding tamper-evidence (hash chain across records) is on the
-design roadmap but not implemented.
+Each audit record carries the hash of the previous one, so `ajna audit --verify` detects a
+modified, deleted, reordered or inserted record (exit code 7). With `SOC_AGENT_AUDIT_KEY` set,
+the chain is an HMAC and cannot be recomputed without the key. Someone with write access and
+the key can still rewrite the whole file, and truncating the tail is only detectable if you
+keep the last hash elsewhere.
 
-Treat the audit log as a best-effort record. It's useful for reconstructing
-what the agent did and why, but it's not forensically trustworthy against a
-privileged attacker.
+For forensic use, ship the log off the host as it is written.
 
 ---
 
